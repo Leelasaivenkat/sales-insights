@@ -1,0 +1,29 @@
+{
+  "checks": {
+    "orders with no lines": 0,
+    "invalid dates": 0,
+    "invalid return dates": 0,
+    "over-returned lines": 0,
+    "foreign key violations": 0,
+    "net arithmetic failures": 0,
+    "reconciliation mismatches": 0
+  },
+  "summary": {
+    "gross_sales_paise": 671883600,
+    "discount_paise": 53948420,
+    "refund_paise": 55151630,
+    "net_sales_paise": 562783550,
+    "cogs_paise": 317466000,
+    "gross_profit_paise": 245317550,
+    "fees_paise": 38476126,
+    "fulfillment_paise": 56813000,
+    "return_handling_paise": 3809500,
+    "contribution_paise": 146218924,
+    "orders": 2595,
+    "units": 4814,
+    "returned_units": 412,
+    "cancelled_orders": 125,
+    "return_rate_pct": 8.558371416701288,
+    "contribution_margin_pct": 25.98137845358131
+  }
+}
