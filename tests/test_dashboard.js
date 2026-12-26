@@ -1,6 +1,6 @@
 "use strict";
 const assert=require("node:assert/strict"), fs=require("node:fs"), path=require("node:path");
-const {summarize,filterFacts,grouped,monthlyCSV}=require("../src/dashboard.js");
+const {summarize,filterFacts,grouped,monthlyCSV,financialDetails,feeScenario}=require("../src/dashboard.js");
 const html=fs.readFileSync(path.resolve(__dirname,"../outputs/index.html"),"utf-8");
 const dataset=JSON.parse(html.match(/<script id="dataset" type="application\/json">([^]*?)<\/script>/)[1]);
 const all = summarize(dataset.facts);
@@ -18,4 +18,13 @@ assert.equal(summarize(dataset.facts.slice(0,2)).orders,new Set(dataset.facts.sl
 const sums=grouped(dataset.facts,"channel");assert.equal(sums.reduce((a,b)=>a+b.net_sales_paise,0),all.net_sales_paise);
 assert.equal(monthlyCSV(subset).split("\n").length,3);
 assert.ok(monthlyCSV(dataset.facts).includes("2025-12"));
-console.log("Dashboard JS: 18+ assertions passed; filters, distinct orders, empty-state ratios and CSV reconciled with SQL audit.");
+const market=filterFacts(dataset.facts,{...allFilters,channel:"Marketplace"});
+assert.equal(financialDetails(market).negativeLines,164);
+assert.equal(financialDetails(market).negativeLoss,8666410);
+assert.equal(feeScenario(market,10).savings,2727425);
+assert.equal(feeScenario(market,10).contribution,34104643);
+assert.equal(feeScenario(market,0).contribution,summarize(market).contribution_paise);
+assert.equal(feeScenario(filterFacts(dataset.facts,{...allFilters,channel:"Website"}),10).savings,0);
+assert.equal(feeScenario([],10).margin,null);
+assert.equal(financialDetails([]).feeShare,null);
+console.log("Dashboard JS: 26+ assertions passed; filters, distinct orders, empty-state ratios and CSV and fee scenarios reconciled with SQL audit.");

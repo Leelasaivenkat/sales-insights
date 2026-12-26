@@ -85,6 +85,33 @@ class PipelineTests(unittest.TestCase):
         self.assertNotIn("__DATA_JSON__",html)
         self.assertNotIn("/*__DASHBOARD_SCRIPT__*/",html)
         self.assertIn("Margin Atlas",html)
+    def test_bi_model_integrity(self):
+        source=self.folder/"data"; out=self.folder/"outputs"
+        generate(source); audit=build(source,out)["summary"]
+        def read(name):
+            with (out/"powerbi"/(name+".csv")).open() as f:
+                return list(csv.DictReader(f))
+        rows=read("SalesFact"); returns=read("ReturnFact")
+        self.assertEqual(len(rows),3667)
+        self.assertEqual(len({r["line_id"] for r in rows}),len(rows))
+        self.assertEqual(len({r["return_id"] for r in returns}),len(returns))
+        self.assertEqual(sum(int(r["returned_units"]) for r in returns),audit["returned_units"])
+        self.assertEqual(sum(int(r["returned_units"]) for r in rows),audit["returned_units"])
+        for dim,key,fact_key in (("DimDate","date","order_date"),("DimProduct","sku","sku"),
+                     ("DimChannel","channel","channel"),("DimRegion","region","region")):
+            values=[d[key] for d in read(dim)]
+            self.assertEqual(len(values),len(set(values)))
+            for r in rows+returns:self.assertIn(r[fact_key],values)
+        for field in ("net_sales_paise","contribution_paise","fees_paise","gross_profit_paise"):
+            self.assertEqual(sum(int(r[field]) for r in rows),audit[field])
+        with (out/"channel_financials.csv").open() as f:
+            channel={r["channel"]:r for r in csv.DictReader(f)}
+        self.assertGreater(float(channel["Website"]["margin_pct"])-float(channel["Marketplace"]["margin_pct"]),16.2)
+        with (out/"fee_sensitivity.csv").open() as f:
+            scenario=list(csv.DictReader(f))[2]
+        self.assertEqual(scenario["marketplace_fee_reduction_pct"],"10")
+        self.assertEqual(int(scenario["fee_savings_paise"]),2727425)
+        self.assertEqual(int(scenario["marketplace_contribution_paise"]),34104643)
     def test_generation_determinism(self):
         a=self.folder/"a";b=self.folder/"b";generate(a);generate(b)
         for table in FIELDS:
