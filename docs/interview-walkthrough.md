@@ -2,7 +2,7 @@
 
 ## Two-minute explanation
 
-This is a newly built independent portfolio case that explores contribution margin for a fictional ecommerce retailer. The source is generated reproducibly to include discount campaigns, missing dimensions, multiple partial returns, channel fees and variable shipping costs. The model uses four normalized tables, transforms them into one fact row per completed order line, and produces a dashboard with month, channel, region and category filters. The key control is an independent Python reconstruction of SQL totals.
+This is a newly built independent portfolio case that explores contribution margin for a fictional ecommerce retailer. The source is generated reproducibly to include discount campaigns, missing dimensions, partial returns, channel fees and variable shipping costs. The model uses four normalized tables, transforms them into one fact row per completed order line, and produces a dashboard with month, channel, region and category filters. The key control is an independent Python reconstruction of SQL totals. The generated 358 events attach to distinct lines; a dedicated unit-test fixture covers two return events on the same line.
 
 ## Show the project
 

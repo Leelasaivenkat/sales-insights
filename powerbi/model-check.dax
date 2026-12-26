@@ -1,0 +1,10 @@
+EVALUATE
+ROW(
+  "Net Sales INR", [Net Sales],
+  "Contribution INR", [Contribution],
+  "Margin", [Contribution Margin],
+  "Order Count", [Orders],
+  "Shipped Units", [Units],
+  "Returned Units", [Returned Units],
+  "Return Event Units", [Return Event Units]
+)

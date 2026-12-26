@@ -1,0 +1,14 @@
+{
+  "name": "Margin Atlas",
+  "dataColors": [
+    "#168578",
+    "#BA7044",
+    "#93BDB8",
+    "#526866",
+    "#E3B453",
+    "#244D5A"
+  ],
+  "background": "#F2F6F5",
+  "foreground": "#163A3A",
+  "tableAccent": "#168578"
+}

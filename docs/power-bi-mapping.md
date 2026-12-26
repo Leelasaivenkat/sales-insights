@@ -1,6 +1,6 @@
 # Power BI migration notes
 
-The repository contains an offline HTML dashboard, **not** a Power BI .pbix. This mapping shows how the same model can be recreated in Power BI Desktop using a CSV export of `sales_fact` or a supported SQLite database connector.
+The repository contains an offline HTML dashboard, **not** a tested native Power BI .pbix. The [implementation pack](../powerbi/README.md) contains actual generated facts and dimensions, typed Power Query M, DAX and report layouts. This note summarizes key measures.
 
 Use one row per completed order line as the SalesFact table. Import calendar, product, channel and region dimensions with one-to-many relationships where useful. Use the purchase date as the active calendar relationship. All fact monetary values are integer paise; convert only in measures.
 

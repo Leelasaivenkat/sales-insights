@@ -1,0 +1,41 @@
+-- Create the following measures individually in the SalesFact table.
+-- Format monetary measures as INR, percent measures as Percentage.
+
+Gross Sales = DIVIDE(SUM(SalesFact[gross_sales_paise]), 100)
+Discounts = DIVIDE(SUM(SalesFact[discount_paise]), 100)
+Refunds = DIVIDE(SUM(SalesFact[refund_paise]), 100)
+Net Sales = [Gross Sales] - [Discounts] - [Refunds]
+COGS = DIVIDE(SUM(SalesFact[cogs_paise]), 100)
+Gross Profit = [Net Sales] - [COGS]
+Gross Margin = DIVIDE([Gross Profit], [Net Sales])
+Channel Fees = DIVIDE(SUM(SalesFact[fees_paise]), 100)
+Outbound Fulfillment = DIVIDE(SUM(SalesFact[fulfillment_paise]), 100)
+Return Handling = DIVIDE(SUM(SalesFact[return_handling_paise]), 100)
+Contribution = [Gross Profit] - [Channel Fees] - [Outbound Fulfillment] - [Return Handling]
+Contribution Margin = DIVIDE([Contribution], [Net Sales])
+Orders = DISTINCTCOUNT(SalesFact[order_id])
+Units = SUM(SalesFact[units])
+Returned Units = SUM(SalesFact[returned_units])
+Return Rate = DIVIDE([Returned Units], [Units])
+Average Order Value = DIVIDE([Net Sales], [Orders])
+Discount Rate = DIVIDE([Discounts], [Gross Sales])
+Refund Rate = DIVIDE([Refunds], [Gross Sales] - [Discounts])
+Fee Share = DIVIDE([Channel Fees], [Net Sales])
+Logistics Share = DIVIDE([Outbound Fulfillment] + [Return Handling], [Net Sales])
+
+Negative Contribution Lines =
+    COUNTROWS(FILTER(SalesFact, SalesFact[contribution_paise] < 0))
+
+Negative Line Loss =
+    DIVIDE(-SUMX(FILTER(SalesFact, SalesFact[contribution_paise] < 0),
+        SalesFact[contribution_paise]), 100)
+
+Marketplace Fee Savings (10% scenario) =
+    CALCULATE([Channel Fees], KEEPFILTERS(DimChannel[channel] = "Marketplace")) * 0.10
+
+Scenario Contribution =
+    [Contribution] + [Marketplace Fee Savings (10% scenario)]
+
+Scenario Contribution Margin = DIVIDE([Scenario Contribution], [Net Sales])
+
+Return Event Units = SUM(ReturnFact[returned_units])

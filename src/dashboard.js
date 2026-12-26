@@ -20,7 +20,22 @@ function monthlyCSV(rows) {
   const keys=["orders","units","returned_units","gross_sales_paise","net_sales_paise","contribution_paise","margin","returnRate"];
   return ["month,"+keys.join(","),...grouped(rows,"month").sort((a,b)=>a.name.localeCompare(b.name)).map(x=>[x.name,...keys.map(k=>x[k]??"")].join(","))].join("\n")+"\n";
 }
-if(typeof module!=="undefined")module.exports={summarize,filterFacts,grouped,monthlyCSV};
+function financialDetails(rows) {
+  const t=summarize(rows);
+  const ratio=(a,b)=>b===0?null:a/b;
+  const losses=rows.filter(r=>r.contribution_paise<0);
+  return {...t, grossMargin:ratio(t.gross_profit_paise,t.net_sales_paise),
+    feeShare:ratio(t.fees_paise,t.net_sales_paise),
+    logisticsShare:ratio(t.fulfillment_paise+t.return_handling_paise,t.net_sales_paise),
+    discountRate:ratio(t.discount_paise,t.gross_sales_paise),
+    negativeLines:losses.length,negativeLoss:-losses.reduce((a,r)=>a+r.contribution_paise,0)};
+}
+function feeScenario(rows,rate){
+  const t=summarize(rows);
+  const savings=Math.round(rows.filter(r=>r.channel==="Marketplace").reduce((s,r)=>s+r.fees_paise,0)*rate/100);
+  return {savings,contribution:t.contribution_paise+savings,margin:t.net_sales_paise?(t.contribution_paise+savings)/t.net_sales_paise:null};
+}
+if(typeof module!=="undefined")module.exports={summarize,filterFacts,grouped,monthlyCSV,financialDetails,feeScenario};
 if(typeof document!=="undefined"){
   const payload=JSON.parse(document.getElementById("dataset").textContent), data=payload.facts, get=id=>document.getElementById(id);
   const fmtNum=new Intl.NumberFormat("en-IN",{maximumFractionDigits:0});
@@ -73,6 +88,7 @@ if(typeof document!=="undefined"){
     });
   }
   function redraw(){
+    
     const filters=readFilters(), rows=filterFacts(data,filters), t=summarize(rows);
     set("status",filters.from>filters.to?"Invalid month range: select a start before the end.":fmtNum.format(rows.length)+" sales lines • "+fmtNum.format(t.orders)+" completed orders • "+filters.from+" to "+filters.to);
     set("net",fmtMoney(t.net_sales_paise));set("contribution",fmtMoney(t.contribution_paise));set("margin",fmtPct(t.margin));set("returns",fmtPct(t.returnRate));
@@ -82,13 +98,23 @@ if(typeof document!=="undefined"){
     barList("categories",categories.map(x=>[x.name,x.contribution_paise]),fmtMoney,"",Math.max(0,...categories.map(x=>Math.abs(x.contribution_paise))));
     let ch=grouped(rows,"channel").sort((a,b)=>b.net_sales_paise-a.net_sales_paise);
     table("channels",ch,[x=>x.name,x=>fmtMoney(x.net_sales_paise),x=>fmtMoney(x.contribution_paise),x=>fmtPct(x.margin),x=>fmtPct(x.returnRate)]);
+    const details=financialDetails(rows);
+    const channelDetails=ch.map(x=>({name:x.name,...financialDetails(rows.filter(r=>r.channel===x.name))}));
+    table("economics",channelDetails,[x=>x.name,x=>fmtPct(x.grossMargin),x=>fmtPct(x.discountRate),x=>fmtPct(x.feeShare),x=>fmtPct(x.logisticsShare),x=>fmtPct(x.margin)]);
+    set("negativeLines",fmtNum.format(details.negativeLines));
+    set("negativeLoss",fmtMoney(details.negativeLoss));
+    const rate=Number(get("feeRate").value),scenario=feeScenario(rows,rate);
+    set("feeRateLabel",rate+"%");
+    set("scenarioSavings",fmtMoney(scenario.savings));
+    set("scenarioContribution",fmtMoney(scenario.contribution));
+    set("scenarioMargin",fmtPct(scenario.margin));
     const eligibleIds=new Set(rows.map(r=>r.line_id)),reasons=new Map();
     for(const r of payload.returns){if(eligibleIds.has(r.line_id))reasons.set(r.reason,(reasons.get(r.reason)||0)+r.quantity);}
     const causes=Array.from(reasons.entries()).sort((a,b)=>b[1]-a[1]);
     barList("reasons",causes,x=>fmtNum.format(x)+" units","return",Math.max(0,...causes.map(x=>x[1])));
     table("products",grouped(rows,"product_name").sort((a,b)=>b.contribution_paise-a.contribution_paise).slice(0,5),[x=>x.name,x=>fmtMoney(x.contribution_paise),x=>fmtPct(x.margin)]);
     const bridge=get("bridge");bridge.replaceChildren();
-    for(const [label,k,sign] of [["Gross sales","gross_sales_paise",1],["Discounts","discount_paise",-1],["Refunds","refund_paise",-1],["Net sales","net_sales_paise",1],["Recognized COGS","cogs_paise",-1],["Channel fees","fees_paise",-1],["Outbound logistics","fulfillment_paise",-1],["Return handling","return_handling_paise",-1]]){
+    for(const [label,k,sign] of [["Gross sales","gross_sales_paise",1],["Discounts","discount_paise",-1],["Refunds","refund_paise",-1],["Net sales","net_sales_paise",1],["Recognized COGS","cogs_paise",-1],["Channel fees","fees_paise",-1],["Outbound logistics","fulfillment_paise",-1],["Return handling","return_handling_paise",-1],["Contribution","contribution_paise",1]]){
       const div=document.createElement("div"),span=document.createElement("span"),strong=document.createElement("strong");span.textContent=label;strong.textContent=fmtMoney(sign*t[k]);div.append(span,strong);bridge.append(div);
     }
     if(categories.length){const highest=categories[0];const scopedMargin=ch.filter(x=>x.margin!==null).sort((a,b)=>a.margin-b.margin);
@@ -97,7 +123,8 @@ if(typeof document!=="undefined"){
     return rows;
   }
   for(const id of ["from","to","region","channel","category"])get(id).addEventListener("change",redraw);
-  get("reset").addEventListener("click",()=>{get("from").value=months[0];get("to").value=months.at(-1);for(const id of ["region","channel","category"])get(id).value="All";redraw();});
+  get("feeRate").addEventListener("input",redraw);
+  get("reset").addEventListener("click",()=>{get("feeRate").value="10";get("from").value=months[0];get("to").value=months.at(-1);for(const id of ["region","channel","category"])get(id).value="All";redraw();});
   get("export").addEventListener("click",()=>{const csv=monthlyCSV(filterFacts(data,readFilters()));const url=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));const a=document.createElement("a");a.href=url;a.download="margin_atlas_monthly.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
   set("audit",Object.keys(payload.audit.checks).length+" build-time data checks passed, including independent SQL/Python reconciliation. "+payload.audit.summary.cancelled_orders+" cancelled orders excluded. Export uses integer paise and decimal ratio fields.");
   redraw();

@@ -41,6 +41,13 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:right;
 <div class="grid"><section class="panel"><h2>Channel economics</h2><p class="note">Order counts are distinct per channel; margin is net-sales weighted</p><div class="tablewrap"><table id="channels"><thead><tr><th>Channel</th><th>Net sales</th><th>Contribution</th><th>Margin</th><th>Returns</th></tr></thead><tbody></tbody></table></div>
 <h3>Gross-to-contribution bridge</h3><div class="stack" id="bridge"></div></section>
 <section class="panel"><h2>Return reasons</h2><p class="note">Units returned, grouped by documented reason</p><div id="reasons"></div><h3>Top products by contribution</h3><div class="tablewrap"><table id="products"><thead><tr><th>Product</th><th>Contribution</th><th>Margin</th></tr></thead><tbody></tbody></table></div></section></div>
+<div class="grid"><section class="panel"><h2>Contribution margin diagnostics</h2><p class="note">Compare net-sales weighted cost shares, plus discount rate on original gross sales.</p>
+<div class="tablewrap"><table id="economics"><thead><tr><th>Channel</th><th>Gross margin</th><th>Discount</th><th>Fee share</th><th>Logistics share</th><th>Contribution margin</th></tr></thead><tbody></tbody></table></div>
+<div class="stack"><div><span>Negative-contribution lines</span><strong id="negativeLines"></strong></div><div><span>Loss on negative lines</span><strong id="negativeLoss"></strong></div></div>
+<p class="note">Loss is the sum of absolute negative line contribution, not an additional expense.</p></section>
+<section class="panel"><h2>Marketplace fee sensitivity</h2><p class="note">Illustrative change in fees only; unchanged volume, price, other costs and returns. Not a forecast.</p>
+<label for="feeRate">Relative Marketplace fee reduction: <output id="feeRateLabel">10%</output></label><input id="feeRate" type="range" min="0" max="20" step="5" value="10" style="width:100%;accent-color:#168578">
+<div class="stack"><div><span>Fee saving</span><strong id="scenarioSavings"></strong></div><div><span>Scenario contribution</span><strong id="scenarioContribution"></strong></div><div><span>Scenario margin</span><strong id="scenarioMargin"></strong></div></div></section></div>
 <p class="foot" id="audit"></p><p class="foot">Portfolio demonstration built with SQLite, Python and vanilla JavaScript. All transactions are fabricated, not customer or employer data. Contribution excludes fixed overhead and tax; it is not accounting net profit. Dashboard uses purchase-cohort returns, not period-accounting cash flow.</p></div></main>
 <script id="dataset" type="application/json">__DATA_JSON__</script>
 <script>/*__DASHBOARD_SCRIPT__*/</script></body></html>
