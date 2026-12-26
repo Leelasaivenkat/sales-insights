@@ -62,7 +62,7 @@ def main():
     observation=f"Key observation: Website margin exceeds Marketplace margin by {gap['Website']-gap['Marketplace']:.1f} points." if gap.get("Website",0)>=gap.get("Marketplace",0) and {"Website","Marketplace"}<=gap.keys() else "Key observation: compare the profitability of each sales channel."
     fig.text(.065,.112,observation,weight="bold",fontsize=13)
     fig.text(.065,.073,"Interpretation: review unit economics, fees and promotions before expanding channel volume.",color=muted,fontsize=11)
-    fig.savefig(ROOT/"docs"/"results-preview.png",dpi=130,facecolor=bg)
+    fig.savefig(ROOT/"docs"/"results-preview.png",dpi=175,facecolor=bg)
     plt.close(fig)
 
 if __name__=="__main__": main()

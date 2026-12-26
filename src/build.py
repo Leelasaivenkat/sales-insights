@@ -3,6 +3,7 @@ import argparse, csv, json, sqlite3
 from pathlib import Path
 from datetime import date
 from generate_data import FIELDS, generate
+from bi_exports import export_model, financial_insights
 
 ROOT = Path(__file__).resolve().parents[1]
 MONEY=["gross_sales_paise","discount_paise","refund_paise","net_sales_paise","cogs_paise","gross_profit_paise","fees_paise","fulfillment_paise","return_handling_paise","contribution_paise"]
@@ -83,6 +84,8 @@ def build(data_dir,output_dir):
     dashboard=template.replace("/*__DASHBOARD_SCRIPT__*/",script).replace("__DATA_JSON__",safe_json(payload))
     (output_dir/"index.html").write_text(dashboard,encoding="utf-8")
     export_csv(output_dir/"monthly_kpis.csv",monthly);export_csv(output_dir/"channel_kpis.csv",channels)
+    export_model(conn,output_dir)
+    if facts:financial_insights(conn,output_dir)
     (output_dir/"audit.json").write_text(json.dumps(audit,indent=2)+"\n")
     conn.close()
     print(f"Built dashboard: {output_dir/'index.html'}; checks passed; {len(facts)} completed lines")
