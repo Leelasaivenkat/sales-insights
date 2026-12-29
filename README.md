@@ -1,5 +1,7 @@
 # Margin Atlas | Retail Sales & Profitability
 
+**Actual workflow video:** [Watch the captioned terminal walkthrough (MP4)](docs/project-walkthrough.mp4) — Actual retail analysis pipeline, contribution margin comparison and reconciliation. Recorded local interaction with synthetic data; no narration.
+
 **Independent portfolio project · Business analytics · SQL · Python · BI**
 
 ## Overview
